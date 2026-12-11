@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:18
+    container_name: wiremit-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB must be set in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER must be set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+
+    ports:
+      - "${DB_PORT:-5432}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/sample-data.sql:/docker-entrypoint-initdb.d/02-sample-data.sql:ro
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wiremit} -d ${POSTGRES_DB:-wiremit}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: wiremit-api
+    restart: unless-stopped
+
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:?POSTGRES_DB must be set in .env}
+      DB_USERNAME: ${POSTGRES_USER:?POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
+      JWT_TTL_SECONDS: ${JWT_TTL_SECONDS:-3600}
+
+      SERVER_PORT: 8080
+
+    ports:
+      - "${API_PORT:-8080}:8080"
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
