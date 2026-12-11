@@ -1,4 +1,4 @@
-package com.chirimo.wiremitbackend.JwtSecretKey;
+package com.chirimo.wiremitbackend.security;
 
 import java.security.SecureRandom;
 import java.util.Base64;
