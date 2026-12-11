@@ -33,8 +33,12 @@ public class Customer {
     protected Customer() {}
 
     public Customer(String name,String phone,String address,String nationalId,String password) {
-        this.name=name; this.phone=phone; this.address=address;
-        this.nationalId=nationalId; this.password=password; this.createdAt=Instant.now();
+        this.name=name;
+        this.phone=phone;
+        this.address=address;
+        this.nationalId=nationalId;
+        this.password=password;
+        this.createdAt=Instant.now();
     }
 
     @PrePersist

@@ -32,6 +32,9 @@ public class Recipient {
         this.recipientCustomerId = recipientCustomerId;
         this.createdAt = Instant.now();
     }
+
+
+
     @PrePersist void prePersist() {
         if (createdAt == null) createdAt = Instant.now();
     }
